@@ -1,0 +1,71 @@
+# ─────────────────────────────────────────────
+#  LLM Fine-Tuning Config
+#  Edit this file — do NOT hardcode values in scripts
+# ─────────────────────────────────────────────
+
+model:
+  base_model: "mistralai/Mistral-7B-v0.1"   # swap for "microsoft/Phi-3-mini-4k-instruct"
+  max_seq_length: 512
+
+dataset:
+  name: "pubmed_qa"                          # HuggingFace dataset name
+  subset: "pqa_labeled"                      # dataset config/subset
+  text_column: "question"
+  label_column: "final_decision"
+  train_split: 0.8
+  val_split: 0.1
+  test_split: 0.1
+  push_to_hub: true
+  hub_dataset_name: "your-username/pubmedqa-instruct"  # change to your HF username
+
+lora:
+  r: 16                    # LoRA rank — try 8, 16, 64
+  lora_alpha: 32
+  target_modules:
+    - "q_proj"
+    - "v_proj"
+    - "k_proj"
+    - "o_proj"
+  lora_dropout: 0.05
+  bias: "none"
+  task_type: "CAUSAL_LM"
+
+training:
+  output_dir: "./outputs/checkpoints"
+  num_train_epochs: 3
+  per_device_train_batch_size: 4
+  per_device_eval_batch_size: 4
+  gradient_accumulation_steps: 4
+  learning_rate: 2.0e-4
+  weight_decay: 0.001
+  warmup_ratio: 0.03
+  lr_scheduler_type: "cosine"
+  fp16: true
+  bf16: false
+  max_grad_norm: 0.3
+  logging_steps: 10
+  eval_steps: 100
+  save_steps: 200
+  save_total_limit: 3
+  load_best_model_at_end: true
+  metric_for_best_model: "eval_loss"
+  report_to: "wandb"        # set to "none" to disable W&B
+  run_name: "mistral7b-pubmedqa-lora-r16"
+
+quantization:
+  load_in_4bit: true
+  bnb_4bit_quant_type: "nf4"
+  bnb_4bit_compute_dtype: "float16"
+  bnb_4bit_use_double_quant: true
+
+hub:
+  push_to_hub: true
+  hub_model_id: "your-username/mistral-7b-pubmedqa"   # change to your HF username
+  hub_strategy: "every_save"
+
+paths:
+  outputs: "./outputs"
+  checkpoints: "./outputs/checkpoints"
+  final_model: "./outputs/final_model"
+  benchmark_results: "./outputs/benchmark_results.json"
+  figures: "./outputs/figures"

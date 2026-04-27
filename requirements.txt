@@ -1,0 +1,27 @@
+# Core ML
+torch>=2.1.0
+transformers>=4.40.0
+datasets>=2.18.0
+peft>=0.10.0
+trl>=0.8.0
+accelerate>=0.28.0
+bitsandbytes>=0.43.0
+
+# Experiment tracking
+wandb>=0.16.0
+
+# Evaluation
+rouge-score>=0.1.2
+nltk>=3.8.1
+scikit-learn>=1.4.0
+numpy>=1.26.0
+
+# App / serving
+gradio>=4.25.0
+
+# Config
+pyyaml>=6.0.1
+
+# Optional: faster training
+# unsloth  # install separately: pip install unsloth
+# vllm     # install separately: pip install vllm
